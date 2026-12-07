@@ -52,10 +52,11 @@ USE_TZ = True
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": os.environ.get("SQLITE_PATH", BASE_DIR / "db.sqlite3"),
     }
 }
 
+VAULT_DIR = Path(os.environ.get("PRINTDROP_VAULT_DIR", BASE_DIR / "vault"))
 
 # Vite proxies API requests in development, so browser-to-Django CORS is only needed in production.
 if DEBUG:
