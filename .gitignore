@@ -2,6 +2,7 @@
 backend/.venv/
 frontend/node_modules/
 frontend/dist/
+.wrangler/
 __pycache__/
 *.py[cod]
 backend/vault/

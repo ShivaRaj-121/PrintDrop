@@ -43,6 +43,26 @@ Build and serve the frontend as static assets:
 
 To inspect the production build locally, run `npm run preview` from `frontend` after building. The generated `dist/index.html` should reference a hashed JavaScript file in `/assets/`, not `/src/main.jsx`.
 
+### Deploy the frontend to Cloudflare Workers
+
+The root `wrangler.jsonc` publishes `frontend/dist` as a single-page app. From the repository root, build first and then deploy:
+
+```sh
+cd frontend
+npm ci
+npm run build
+cd ..
+npx wrangler deploy
+```
+
+The Worker serves static files and forwards `/api/*` requests to Django. Deploy the Django backend to a public HTTPS host, then configure the Worker secret with the backend origin (scheme and host only, without `/api`):
+
+```sh
+npx wrangler secret put API_ORIGIN
+```
+
+When prompted, enter the backend's HTTPS origin, such as `https://api.example.com`, then run `npx wrangler deploy` again. Set Django's `ALLOWED_HOSTS` to the backend host. The frontend can load without `API_ORIGIN`, but API operations return 503 until the backend is configured.
+
 Set environment variables in the hosting platform or process manager. `.env.example` lists the expected values; Django does not load that file automatically.
 
 - `DJANGO_DEBUG=0`
