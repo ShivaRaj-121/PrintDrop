@@ -1,0 +1,37 @@
+{
+  "name": "printdrop-django-api",
+  "main": "cloudflare_worker.js",
+  "compatibility_date": "2026-12-07",
+  "observability": {
+    "enabled": true
+  },
+  "containers": [
+    {
+      "class_name": "DjangoBackend",
+      "scheduling_policy": "durable_object",
+      "max_instances": 1,
+      "images": {
+        "base": {
+          "dockerfile": "./Dockerfile"
+        }
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DJANGO_BACKEND",
+        "class_name": "DjangoBackend"
+      }
+    ]
+  },
+  "exports": {
+    "DjangoBackend": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
+  "vars": {
+    "FILE_TTL_HOURS": "24"
+  }
+}
