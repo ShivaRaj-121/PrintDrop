@@ -18,7 +18,7 @@ The backend uses Django on port 8000. The React/Vite frontend runs on port 5173 
 
 Open [http://127.0.0.1:5173](http://127.0.0.1:5173). The backend health endpoint is [http://127.0.0.1:8000/api/health/](http://127.0.0.1:8000/api/health/) and should return `{"ok":true}`.
 
-The local launcher installs backend dependencies, applies database migrations, and starts Django in development mode. For frontend-only work, run `npm run dev` from `frontend`. Build the frontend with `npm run build` from that directory.
+The local launcher installs backend dependencies, applies database migrations, and starts Django in development mode. For frontend-only work, run `npm run dev` from `frontend`.
 
 ## Test with a phone
 
@@ -34,6 +34,14 @@ If the phone cannot connect, allow Node.js through the computer's private-networ
 Customers can stage files, choose copies, colour, sides, PDF page ranges, and add a note before sending. Page ranges accept forms such as `1-3, 5`. The shop print file applies page selection and copies; black-and-white PDF jobs are converted to grayscale. The printer dialog still controls device-specific settings such as duplex and whether a printer supports colour.
 
 ## Production configuration
+
+Build and serve the frontend as static assets:
+
+1. From `frontend`, run `npm ci` and `npm run build`.
+2. Configure the web server's static document root to `frontend/dist` (or publish that directory as the frontend artifact). Do not serve `frontend/index.html` or `frontend/src` directly in production: the source HTML references `/src/main.jsx`, which browsers cannot execute as a production module.
+3. Configure the server to return the generated `.js` files under `dist/assets` as JavaScript, route `/api/*` to Django, and rewrite frontend routes such as `/shop/login` and `/s/<slug>` to `dist/index.html`.
+
+To inspect the production build locally, run `npm run preview` from `frontend` after building. The generated `dist/index.html` should reference a hashed JavaScript file in `/assets/`, not `/src/main.jsx`.
 
 Set environment variables in the hosting platform or process manager. `.env.example` lists the expected values; Django does not load that file automatically.
 
